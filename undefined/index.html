@@ -1,89 +1,137 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Welcome to Firebase Hosting</title>
-
-    <!-- update the version number as needed -->
-    <script defer src="/__/firebase/12.5.0/firebase-app-compat.js"></script>
-    <!-- include only the Firebase features as you need -->
-    <script defer src="/__/firebase/12.5.0/firebase-auth-compat.js"></script>
-    <script defer src="/__/firebase/12.5.0/firebase-database-compat.js"></script>
-    <script defer src="/__/firebase/12.5.0/firebase-firestore-compat.js"></script>
-    <script defer src="/__/firebase/12.5.0/firebase-functions-compat.js"></script>
-    <script defer src="/__/firebase/12.5.0/firebase-messaging-compat.js"></script>
-    <script defer src="/__/firebase/12.5.0/firebase-storage-compat.js"></script>
-    <script defer src="/__/firebase/12.5.0/firebase-analytics-compat.js"></script>
-    <script defer src="/__/firebase/12.5.0/firebase-remote-config-compat.js"></script>
-    <script defer src="/__/firebase/12.5.0/firebase-performance-compat.js"></script>
-    <!-- 
-      initialize the SDK after all desired features are loaded, set useEmulator to false
-      to avoid connecting the SDK to running emulators.
-    -->
-    <script defer src="/__/firebase/init.js?useEmulator=true"></script>
-
-    <style media="screen">
-      body { background: #ECEFF1; color: rgba(0,0,0,0.87); font-family: Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; }
-      #message { background: white; max-width: 360px; margin: 100px auto 16px; padding: 32px 24px; border-radius: 3px; }
-      #message h2 { color: #ffa100; font-weight: bold; font-size: 16px; margin: 0 0 8px; }
-      #message h1 { font-size: 22px; font-weight: 300; color: rgba(0,0,0,0.6); margin: 0 0 16px;}
-      #message p { line-height: 140%; margin: 16px 0 24px; font-size: 14px; }
-      #message a { display: block; text-align: center; background: #039be5; text-transform: uppercase; text-decoration: none; color: white; padding: 16px; border-radius: 4px; }
-      #message, #message a { box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24); }
-      #load { color: rgba(0,0,0,0.4); text-align: center; font-size: 13px; }
-      @media (max-width: 600px) {
-        body, #message { margin-top: 0; background: white; box-shadow: none; }
-        body { border-top: 16px solid #ffa100; }
-      }
-    </style>
-  </head>
-  <body>
-    <div id="message">
-      <h2>Welcome</h2>
-      <h1>Firebase Hosting Setup Complete</h1>
-      <p>You're seeing this because you've successfully setup Firebase Hosting. Now it's time to go build something extraordinary!</p>
-      <a target="_blank" href="https://firebase.google.com/docs/hosting/">Open Hosting Documentation</a>
-    </div>
-    <p id="load">Firebase SDK Loading&hellip;</p>
-
-    <script>
-      document.addEventListener('DOMContentLoaded', function() {
-        const loadEl = document.querySelector('#load');
-        // // 🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥
-        // // The Firebase SDK is initialized and available here!
-        //
-        // firebase.auth().onAuthStateChanged(user => { });
-        // firebase.database().ref('/path/to/ref').on('value', snapshot => { });
-        // firebase.firestore().doc('/foo/bar').get().then(() => { });
-        // firebase.functions().httpsCallable('yourFunction')().then(() => { });
-        // firebase.messaging().requestPermission().then(() => { });
-        // firebase.storage().ref('/path/to/ref').getDownloadURL().then(() => { });
-        // firebase.analytics(); // call to activate
-        // firebase.analytics().logEvent('tutorial_completed');
-        // firebase.performance(); // call to activate
-        //
-        // // 🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥
-
-        try {
-          let app = firebase.app();
-          let features = [
-            'auth', 
-            'database', 
-            'firestore',
-            'functions',
-            'messaging', 
-            'storage', 
-            'analytics', 
-            'remoteConfig',
-            'performance',
-          ].filter(feature => typeof app[feature] === 'function');
-          loadEl.textContent = `Firebase SDK loaded with ${features.join(', ')}`;
-        } catch (e) {
-          console.error(e);
-          loadEl.textContent = 'Error loading the Firebase SDK, check the console.';
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waitlist Esclusiva | Brand [Nome Brand]</title>
+    <!-- Carica Tailwind CSS per styling moderno e responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configurazione Font Inter (Tailwind default) -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7; /* Sfondo generale chiaro */
+            scroll-behavior: smooth;
         }
-      });
-    </script>
-  </body>
+        /* Stile Custom per l'urgenza (Countdown) */
+        .countdown-digit {
+            text-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- Sezione Principale e Contenitore Centrale -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-8">
+        <div class="max-w-4xl w-full bg-white shadow-2xl rounded-xl overflow-hidden md:flex">
+
+            <!-- 1. Colonna Sinistra: Logo, Immagine e Tagline (Visivo) -->
+            <div class="md:w-1/2 p-6 md:p-10 flex flex-col justify-between bg-gray-900 text-white">
+                
+                <!-- Placeholder Logo e Nome Brand -->
+                <header class="mb-6">
+                    <div class="text-3xl font-extrabold tracking-widest uppercase text-yellow-400">
+                        [LOGO QUI]
+                    </div>
+                    <h1 class="text-xl font-semibold mt-1">EPOCHAL</h1>
+                </header>
+                
+                <!-- Placeholder Immagine Prodotto -->
+                <div class="flex-grow flex items-center justify-center">
+                    <div class="w-full h-64 bg-gray-700 rounded-lg flex items-center justify-center text-sm italic text-gray-400">
+                        [INSERISCI IMMAGINE MOCKUP DEL DROP QUI]
+                    </div>
+                </div>
+
+                <!-- Tagline Potente -->
+                <footer class="mt-6">
+                    <p class="text-2xl font-bold leading-snug">
+                        "Make Your Mark, Be Epochal."
+                    </p>
+                </footer>
+            </div>
+
+            <!-- 2. Colonna Destra: Informazioni sul Lancio e Form (Azione) -->
+            <div class="md:w-1/2 p-6 md:p-10 flex flex-col justify-center">
+                
+                <h2 class="text-4xl font-extrabold text-gray-800 mb-4">
+                    Waitlist Esclusiva: Accesso Privato
+                </h2>
+                
+                <!-- Testo Descrittivo (Da personalizzare) -->
+                <p class="text-gray-600 mb-6">
+                    Ci stiamo preparando al lancio del nostro nuovo drop **[Nome/Tema del Drop]**. Iscrivendoti, ti garantisci l'accesso prioritario e i benefici esclusivi prima dell'apertura ufficiale.
+                </p>
+
+                <!-- Vantaggi in Punti -->
+                <div class="space-y-3 mb-8 text-gray-700">
+                    <p class="flex items-center text-sm">
+                        <svg class="w-5 h-5 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        <b>Sconto Riservato:</b> Un codice sconto unico del [X]% valido solo per te.
+                    </p>
+                    <p class="flex items-center text-sm">
+                        <svg class="w-5 h-5 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        <b>Accesso Anticipato:</b> Compra 7 giorni prima di chiunque altro.
+                    </p>
+                    <p class="flex items-center text-sm">
+                        <svg class="w-5 h-5 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        <b>Prodotto Segreto:</b> Possibilità di acquistare un capo esclusivo (solo per la waitlist).
+                    </p>
+                </div>
+
+                <!-- 3. Form di Iscrizione -->
+                <form id="waitlist-form" class="space-y-4">
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">La tua Email (Riceverai il tuo codice di accesso)</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            required
+                            placeholder="tua.email@esempio.it"
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:ring-yellow-500 focus:border-yellow-500 text-gray-900 transition duration-150"
+                        >
+                    </div>
+
+                    <button
+                        type="submit"
+                        id="submit-button"
+                        class="w-full bg-yellow-500 text-gray-900 font-bold py-3 rounded-lg hover:bg-yellow-600 transition duration-200 shadow-md hover:shadow-lg disabled:opacity-50 flex items-center justify-center"
+                    >
+                        <span id="button-text">Iscriviti Ora e Sblocca i Vantaggi</span>
+                        <svg id="loading-spinner" class="animate-spin -ml-1 mr-3 h-5 w-5 text-gray-900 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                    </button>
+                    
+                    <!-- Area Messaggi e Feedback -->
+                    <div id="message-container" class="mt-4 text-center">
+                        <!-- Qui compariranno messaggi di successo o errore -->
+                    </div>
+                </form>
+
+                <!-- Status Contatore (La tua soglia di 500 iscritti) -->
+                <div class="mt-8 text-center bg-gray-50 p-4 rounded-lg border border-gray-200">
+                    <p class="text-sm uppercase tracking-wider text-gray-500 mb-1">Obiettivo Raggiungimento Accesso Privato:</p>
+                    <p class="text-5xl font-extrabold text-gray-900 countdown-digit">
+                        <span id="current-count">0</span> / <span class="text-yellow-500">500</span>
+                    </p>
+                    <p class="text-xs text-gray-500 mt-2">Affrettati, l'accesso esclusivo è limitato ai primi 500!</p>
+                </div>
+
+            </div>
+        </div>
+    </main>
+    
+    <!-- Footer Semplice -->
+    <footer class="p-4 text-center text-xs text-gray-500 border-t border-gray-200">
+        &copy; 2024 Brand [Nome Brand]. Tutti i diritti riservati.
+    </footer>
+
+
+    <script src="script.js"></script>
+</body>
 </html>
