@@ -1,105 +1,155 @@
-// NOTE TECNICHE IMPORTANTISSIME:
-// 1. URL DELLA FIREBASE FUNCTION:
-//    Devi SOSTITUIRE il placeholder qui sotto con l'URL effettivo della tua Funzione HTTP
-//    dopo averla deployata su Firebase.
-//    Esempio: 'https://tuo-progetto.cloudfunctions.net/addToWaitlist'
-const FIREBASE_FUNCTION_URL = 'https://[INSERISCI_QUI_L_URL_DELLA_TUA_FIREBASE_FUNCTION]';
+/*
+*  ============================================
+*  SCRIPT JAVASCRIPT E LOGICA FIREBASE
+*  ============================================
+*/
+// Import delle funzioni di Firebase
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, collection, doc, addDoc, onSnapshot, query, where, getDocs, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-// 2. COUNTER:
-//    Il contatore è statico in questa demo. Per renderlo dinamico, dovrai creare una seconda
-//    Firebase Function che legge il numero di iscritti da MailerLite o da un database (Firestore)
-//    e aggiorna il tag #current-count all'avvio della pagina.
+// --- Configurazione Firebase ---
+const firebaseConfig = {
+    apiKey: "AIzaSyB6LNP-ewfS3kEPadbrPLVidK_krLNpKfM",
+    authDomain: "epochal-firstdrop.firebaseapp.com",
+    projectId: "epochal-firstdrop",
+    storageBucket: "epochal-firstdrop.firebasestorage.app",
+    messagingSenderId: "784921252221",
+    appId: "1:784921252221:web:464c551898ef02396efc14"
+};
 
-const form = document.getElementById('waitlist-form');
-const emailInput = document.getElementById('email');
-const submitButton = document.getElementById('submit-button');
-const buttonText = document.getElementById('button-text');
-const loadingSpinner = document.getElementById('loading-spinner');
-const messageContainer = document.getElementById('message-container');
+const appId = 'waitlist-app-default';
 
-// Funzione per mostrare lo stato di caricamento
-function setFormLoading(isLoading) {
-    submitButton.disabled = isLoading;
-    if (isLoading) {
-        buttonText.textContent = 'Iscrizione in corso...';
-        loadingSpinner.classList.remove('hidden');
-    } else {
-        buttonText.textContent = 'Iscriviti Ora e Sblocca i Vantaggi';
-        loadingSpinner.classList.add('hidden');
-    }
+// --- Inizializzazione di Firebase e Servizi ---
+let app, auth, db, appCheck, userId;
+
+try {
+    app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+
+    appCheck = initializeAppCheck(app, {
+        provider: new ReCaptchaV3Provider('6Ld-sR8pAAAAAClYgD02-COnJbA-J2z_E3O-M9B_'),
+        isTokenAutoRefreshEnabled: true
+    });
+
+} catch (e) {
+    console.error("Errore durante l'inizializzazione di Firebase:", e);
 }
 
-// Funzione per mostrare feedback all'utente
-function showMessage(type, text) {
-    // Pulisce messaggi precedenti
-    messageContainer.innerHTML = '';
-    
-    const messageDiv = document.createElement('div');
-    messageDiv.textContent = text;
-    
-    // Stili in base al tipo di messaggio
-    if (type === 'success') {
-        messageDiv.className = 'p-3 bg-green-100 text-green-700 rounded-lg font-medium';
-    } else if (type === 'error') {
-        messageDiv.className = 'p-3 bg-red-100 text-red-700 rounded-lg font-medium';
-    } else if (type === 'info') {
-            messageDiv.className = 'p-3 bg-blue-100 text-blue-700 rounded-lg font-medium';
-    }
 
-    messageContainer.appendChild(messageDiv);
-}
-
-// Gestione dell'invio del Form
-form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    
-    // 1. Verifica l'URL della Funzione
-    if (FIREBASE_FUNCTION_URL.includes('[INSERISCI_QUI')) {
-        showMessage('error', 'ERRORE: Devi prima deployare la Firebase Function e aggiornare FIREBASE_FUNCTION_URL.');
-        return;
-    }
-
-    setFormLoading(true);
-    showMessage('info', 'Invio della tua email in corso...');
-
-    const email = emailInput.value.trim();
-
-    try {
-        // 2. Esegue la chiamata POST alla tua Firebase Function
-        const response = await fetch(FIREBASE_FUNCTION_URL, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ email: email }),
-        });
-
-        const data = await response.json();
-
-        if (response.ok && data.success) {
-            // Successo
-            showMessage('success', 'Iscrizione Completata! Controlla la tua email per la conferma. Ti aggiorneremo presto!');
-            form.reset(); // Pulisce il form
+// --- Gestione Autenticazione Anonima ---
+let authReady = false;
+let authPromise = new Promise(resolve => {
+    onAuthStateChanged(auth, user => {
+        if (user) {
+            userId = user.uid;
+            console.log("Utente autenticato anonimamente con UID:", userId);
+            authReady = true;
+            resolve();
         } else {
-            // Errore dalla Funzione (es. email già iscritta, errore API MailerLite)
-            const errorMessage = data.message || 'Si è verificato un errore sconosciuto durante l\'iscrizione.';
-            showMessage('error', `Errore: ${errorMessage}`);
+            signInAnonymously(auth).catch(error => {
+                console.error("Errore nel login anonimo:", error);
+            });
         }
-
-    } catch (error) {
-        // Errore di rete (es. Funzione non raggiungibile)
-        console.error("Errore di rete/fetch:", error);
-        showMessage('error', 'Ops! Problema di connessione. Riprova più tardi.');
-    } finally {
-        setFormLoading(false);
-    }
+    });
 });
 
-// Simula il recupero del conteggio attuale per il primo lancio (SOLO DEMO)
-// Devi implementare qui la logica per leggere il count dal tuo backend!
+
+// --- Logica della UI (Swiper, Form, Contatore) ---
 document.addEventListener('DOMContentLoaded', () => {
-        // L'implementazione reale di una funzione che legge il conteggio
-        // dovrebbe essere qui, ma per ora è un valore statico o fittizio.
-        // console.log("Caricamento della pagina completato. Pronto per l'iscrizione.");
-        document.getElementById('current-count').textContent = '123'; // Esempio fittizio
+    
+    // Inizializza Swiper
+    const swiper = new Swiper('.swiper-container', {
+        loop: true,
+        effect: 'fade',
+        fadeEffect: { crossFade: true },
+        autoplay: { delay: 4000, disableOnInteraction: false },
+        pagination: { el: '.swiper-pagination', clickable: true },
+        navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+        keyboard: { enabled: true },
+    });
+
+    // --- NUOVA LOGICA: Gestione Contatore Waitlist ---
+    const spotsLeftElement = document.getElementById('spots-left');
+    const totalSpots = 500;
+
+    if (spotsLeftElement) {
+        const counterRef = doc(db, "counters", "waitlist");
+
+        onSnapshot(counterRef, (docSnap) => {
+            if (docSnap.exists()) {
+                const registeredCount = docSnap.data().count || 0;
+                const spotsLeft = totalSpots - registeredCount;
+                spotsLeftElement.textContent = spotsLeft > 0 ? `${spotsLeft}` : '0';
+            } else {
+                // Se il contatore non esiste ancora, mostriamo il totale
+                spotsLeftElement.textContent = `${totalSpots}`;
+            }
+        }, (error) => {
+            console.error("Errore nell'ascoltare il contatore:", error);
+            spotsLeftElement.textContent = 'N/A'; // Mostra un errore
+        });
+    }
+
+    // --- Logica del Form della Waitlist ---
+    const waitlistForm = document.getElementById('waitlist-form');
+    if (waitlistForm) {
+        const submitButton = waitlistForm.querySelector('button[type="submit"]');
+        const buttonText = submitButton.querySelector('span:not(.spinner)');
+        const spinner = submitButton.querySelector('.spinner');
+        const messageBox = document.getElementById('message-box');
+
+        const setLoadingState = (isLoading) => {
+            submitButton.disabled = isLoading;
+            buttonText.classList.toggle('opacity-0', isLoading);
+            spinner.classList.toggle('hidden', !isLoading);
+        };
+
+        waitlistForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await authPromise; // Assicura che l'autenticazione sia completa
+
+            const emailInput = waitlistForm.querySelector('input[type="email"]');
+            const email = emailInput.value.trim().toLowerCase();
+
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showMessage("Inserisci un indirizzo email valido.", true);
+                return;
+            }
+
+            setLoadingState(true);
+
+            try {
+                const waitlistColRef = collection(db, "waitlist");
+                const q = query(waitlistColRef, where("email", "==", email));
+                const querySnapshot = await getDocs(q);
+
+                if (!querySnapshot.empty) {
+                    showMessage("Questo indirizzo email è già in lista. Grazie!", false);
+                    waitlistForm.reset();
+                } else {
+                    await addDoc(waitlistColRef, {
+                        email: email,
+                        addedAt: new Date(),
+                        registeredBy: userId
+                    });
+                    showMessage("Registrazione confermata. Benvenuto in EPOCHAL!", false);
+                    waitlistForm.reset();
+                }
+            } catch (error) {
+                console.error("Errore nella verifica o aggiunta dell'email:", error);
+                showMessage("Si è verificato un errore. Riprova.", true);
+            } finally {
+                setLoadingState(false);
+            }
+        });
+        
+        function showMessage(text, isError = false) {
+            messageBox.textContent = text;
+            messageBox.className = isError ? 'mt-4 text-sm font-medium text-red-400' : 'mt-4 text-sm font-medium text-green-400';
+            setTimeout(() => { messageBox.textContent = ''; }, 5000);
+        }
+    }
 });

@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Permetti a CHIUNQUE di contare (list) i documenti nella collezione 'waitlist',
+    // ma non di leggerne il contenuto (get) o scriverci.
+    match /waitlist/{document=**} {
+      allow list: if true;
+      allow get, write: if false; 
+    }
+
+    // Regola esistente per la collezione 'mail' creata dalla funzione.
+    // Solo il backend (le funzioni) può creare documenti qui.
+    match /mail/{docId} {
+        allow read, write: if false;
+    }
+  }
+}

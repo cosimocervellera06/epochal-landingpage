@@ -1,0 +1,47 @@
+/* Stile di base e font */
+body {
+    font-family: 'Inter', sans-serif;
+    /* Colore di sfondo scuro per un look sofisticato */
+    background-color: #111111;
+    color: #f3f4f6;
+}
+
+/* Stili personalizzati per Swiper (Carosello) */
+/* Colore delle "bullets" di paginazione */
+.swiper-pagination-bullet {
+    background-color: #a1a1aa; /* Grigio chiaro */
+    opacity: 0.7;
+}
+
+/* Colore della bullet attiva */
+.swiper-pagination-bullet-active {
+    background-color: #f59e0b; /* Oro/Ambra come colore accento */
+    opacity: 1;
+}
+
+/* Stile per i pulsanti di navigazione (frecce) */
+.swiper-button-next,
+.swiper-button-prev {
+    color: #f59e0b; /* Colore accento */
+    transition: transform 0.2s ease-in-out;
+}
+
+.swiper-button-next:hover,
+.swiper-button-prev:hover {
+    transform: scale(1.1);
+}
+
+/* Stile per il loader (spinner) */
+.loader {
+    border: 2px solid #f3f3f3; /* Grigio chiaro */
+    border-top: 2px solid #f59e0b; /* Colore accento */
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
