@@ -5,9 +5,9 @@
 */
 // Import delle funzioni di Firebase
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js"; 
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, onSnapshot, query, where, getDocs, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { getFirestore, collection, doc, onSnapshot, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 // --- Configurazione Firebase ---
 const firebaseConfig = {
@@ -19,18 +19,16 @@ const firebaseConfig = {
     appId: "1:784921252221:web:464c551898ef02396efc14"
 };
 
-const appId = 'waitlist-app-default';
-
 // --- Inizializzazione di Firebase e Servizi ---
-let app, auth, db, appCheck, userId;
+let app, auth, db, userId;
 
 try {
     app = initializeApp(firebaseConfig);
     auth = getAuth(app);
     db = getFirestore(app);
 
-    appCheck = initializeAppCheck(app, {
-        provider: new ReCaptchaV3Provider('6Ld-sR8pAAAAAClYgD02-COnJbA-J2z_E3O-M9B_'),
+    initializeAppCheck(app, {
+        provider: new ReCaptchaV3Provider('6LdvRQgsAAAAALoGo8jIqSqO1qenRcG32tKVjhDD'),
         isTokenAutoRefreshEnabled: true
     });
 
@@ -38,15 +36,12 @@ try {
     console.error("Errore durante l'inizializzazione di Firebase:", e);
 }
 
-
 // --- Gestione Autenticazione Anonima ---
-let authReady = false;
 let authPromise = new Promise(resolve => {
     onAuthStateChanged(auth, user => {
         if (user) {
             userId = user.uid;
             console.log("Utente autenticato anonimamente con UID:", userId);
-            authReady = true;
             resolve();
         } else {
             signInAnonymously(auth).catch(error => {
@@ -56,12 +51,11 @@ let authPromise = new Promise(resolve => {
     });
 });
 
-
-// --- Logica della UI (Swiper, Form, Contatore) ---
+// --- Logica della UI ---
 document.addEventListener('DOMContentLoaded', () => {
     
     // Inizializza Swiper
-    const swiper = new Swiper('.swiper-container', {
+    new Swiper('.swiper-container', {
         loop: true,
         effect: 'fade',
         fadeEffect: { crossFade: true },
@@ -71,25 +65,30 @@ document.addEventListener('DOMContentLoaded', () => {
         keyboard: { enabled: true },
     });
 
-    // --- NUOVA LOGICA: Gestione Contatore Waitlist ---
+    // --- Gestione Contatore Waitlist ---
     const spotsLeftElement = document.getElementById('spots-left');
     const totalSpots = 500;
+    const counterLoader = document.getElementById('counter-loader');
+    const counterText = document.getElementById('counter-text');
 
     if (spotsLeftElement) {
         const counterRef = doc(db, "counters", "waitlist");
-
         onSnapshot(counterRef, (docSnap) => {
+            let spotsLeft = totalSpots;
             if (docSnap.exists()) {
                 const registeredCount = docSnap.data().count || 0;
-                const spotsLeft = totalSpots - registeredCount;
-                spotsLeftElement.textContent = spotsLeft > 0 ? `${spotsLeft}` : '0';
-            } else {
-                // Se il contatore non esiste ancora, mostriamo il totale
-                spotsLeftElement.textContent = `${totalSpots}`;
+                spotsLeft = totalSpots - registeredCount;
             }
+            spotsLeftElement.textContent = spotsLeft > 0 ? `${spotsLeft}` : '0';
+            
+            if (counterLoader) counterLoader.classList.add('hidden');
+            if (spotsLeftElement) spotsLeftElement.classList.remove('hidden');
+            if (counterText) counterText.classList.remove('hidden');
+
         }, (error) => {
             console.error("Errore nell'ascoltare il contatore:", error);
-            spotsLeftElement.textContent = 'N/A'; // Mostra un errore
+            if (spotsLeftElement) spotsLeftElement.textContent = 'N/A';
+            if (counterLoader) counterLoader.classList.add('hidden');
         });
     }
 
@@ -97,11 +96,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const waitlistForm = document.getElementById('waitlist-form');
     if (waitlistForm) {
         const submitButton = waitlistForm.querySelector('button[type="submit"]');
-        const buttonText = submitButton.querySelector('span:not(.spinner)');
-        const spinner = submitButton.querySelector('.spinner');
+        const buttonText = submitButton.querySelector('span:not([class*="absolute"])');
+        const spinner = submitButton.querySelector('svg.spinner');
         const messageBox = document.getElementById('message-box');
 
         const setLoadingState = (isLoading) => {
+            if (!submitButton || !buttonText || !spinner) return;
             submitButton.disabled = isLoading;
             buttonText.classList.toggle('opacity-0', isLoading);
             spinner.classList.toggle('hidden', !isLoading);
@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         waitlistForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            await authPromise; // Assicura che l'autenticazione sia completa
+            await authPromise; 
 
             const emailInput = waitlistForm.querySelector('input[type="email"]');
             const email = emailInput.value.trim().toLowerCase();
@@ -122,25 +122,26 @@ document.addEventListener('DOMContentLoaded', () => {
             setLoadingState(true);
 
             try {
+                // **CORREZIONE DEFINITIVA: Usa l'email come ID del documento**
                 const waitlistColRef = collection(db, "waitlist");
-                const q = query(waitlistColRef, where("email", "==", email));
-                const querySnapshot = await getDocs(q);
+                // Usiamo setDoc per avere il controllo sull'ID.
+                await setDoc(doc(waitlistColRef, email), {
+                    email: email, // Ridondante, ma utile per le query
+                    addedAt: serverTimestamp(),
+                    registeredBy: userId
+                });
 
-                if (!querySnapshot.empty) {
-                    showMessage("Questo indirizzo email è già in lista. Grazie!", false);
-                    waitlistForm.reset();
-                } else {
-                    await addDoc(waitlistColRef, {
-                        email: email,
-                        addedAt: new Date(),
-                        registeredBy: userId
-                    });
-                    showMessage("Registrazione confermata. Benvenuto in EPOCHAL!", false);
-                    waitlistForm.reset();
-                }
+                showMessage("Registrazione confermata. Benvenuto in EPOCHAL!", false);
+                waitlistForm.reset();
+
             } catch (error) {
-                console.error("Errore nella verifica o aggiunta dell'email:", error);
-                showMessage("Si è verificato un errore. Riprova.", true);
+                console.error("Errore nell'aggiunta dell'email:", error);
+                if (error.code === 'permission-denied') {
+                     showMessage("Questo indirizzo email è già in lista. Grazie!", false);
+                     waitlistForm.reset();
+                } else {
+                    showMessage("Si è verificato un errore. Riprova più tardi.", true);
+                }
             } finally {
                 setLoadingState(false);
             }
