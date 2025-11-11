@@ -1,5 +1,13 @@
 {
   "projects": {
     "default": "epochal-firstdrop"
+  },
+  "targets": {},
+  "etags": {
+    "epochal-firstdrop": {
+      "extensionInstances": {
+        "firestore-send-email": "100b2c7f6a3c5574def4d55abe2631c2c233c647c0b3300555cf7b9e30b863b6"
+      }
+    }
   }
 }

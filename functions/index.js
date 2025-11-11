@@ -9,7 +9,6 @@ const {logger} = require("firebase-functions");
 initializeApp();
 const db = getFirestore();
 
-// --- NOTA: La regione deve corrispondere a quella delle tue funzioni (es. us-central1) ---
 const functionRegion = "us-central1";
 const projectId = "epochal-firstdrop";
 
@@ -32,7 +31,6 @@ exports.onNewUserRegistered = onDocumentCreated("waitlist/{docId}", async (event
         return;
     }
 
-    // --- Usa una transazione per aggiornare contatore e posizione ---
     const counterRef = db.collection("counters").doc("waitlist");
     const userDocRef = db.collection("waitlist").doc(docId);
     let position = 0;
@@ -50,18 +48,12 @@ exports.onNewUserRegistered = onDocumentCreated("waitlist/{docId}", async (event
             transaction.update(userDocRef, { position: position });
         });
 
-        // --- Crea il documento per l'invio dell'email ---
         const mailRef = db.collection("mail");
-        
-        // --- AGGIORNAMENTO: Creazione del link di disiscrizione ---
         const unsubscribeUrl = `https://${functionRegion}-${projectId}.cloudfunctions.net/unsubscribe?email=${encodeURIComponent(email)}`;
 
         await mailRef.add({
             to: [email],
-            meta: {
-                waitlistDocId: docId,
-                creationTime: new Date().toISOString(),
-            },
+            meta: { waitlistDocId: docId, creationTime: new Date().toISOString() },
             message: {
                 subject: `Benvenuto in EPOCHAL! Sei il numero ${position} in lista.`,
                 html: `
@@ -86,7 +78,6 @@ exports.onNewUserRegistered = onDocumentCreated("waitlist/{docId}", async (event
     }
 });
 
-
 /**
  * Funzione HTTPS per gestire la cancellazione dalla waitlist.
  */
@@ -105,10 +96,8 @@ exports.unsubscribe = onRequest({ region: functionRegion }, async (req, res) => 
         await db.runTransaction(async (transaction) => {
             const doc = await transaction.get(waitlistRef);
             if (!doc.exists) {
-                // L'utente si è già cancellato, mostriamo un messaggio amichevole
                 throw new Error("NOT_FOUND");
             }
-            // Se l'utente esiste, lo cancelliamo e decrementiamo il contatore
             transaction.delete(waitlistRef);
             transaction.update(counterRef, { count: FieldValue.increment(-1) });
         });

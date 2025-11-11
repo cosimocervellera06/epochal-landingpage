@@ -1,3 +1,4 @@
+
 /*
 *  ============================================
 *  SCRIPT JAVASCRIPT E LOGICA FIREBASE
@@ -28,7 +29,7 @@ try {
     db = getFirestore(app);
 
     initializeAppCheck(app, {
-        provider: new ReCaptchaV3Provider('6LdvRQgsAAAAALoGo8jIqSqO1qenRcG32tKVjhDD'),
+        provider: new ReCaptchaV3Provider('6Lf8ewgsAAAAAAX6wCrpLgn1OWYqJwi59jwKloL_'),
         isTokenAutoRefreshEnabled: true
     });
 
