@@ -54,18 +54,29 @@ let authPromise = new Promise(resolve => {
 
 // --- Logica della UI ---
 document.addEventListener('DOMContentLoaded', () => {
-    
-    // Inizializza Swiper
-    new Swiper('.swiper-container', {
-        loop: true,
-        effect: 'fade',
-        fadeEffect: { crossFade: true },
-        autoplay: { delay: 4000, disableOnInteraction: false },
-        pagination: { el: '.swiper-pagination', clickable: true },
-        navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
-        keyboard: { enabled: true },
-    });
 
+    const swiper = new Swiper('.mockup-carousel', {
+        // Abilita lo scorrimento infinito
+        loop: true,
+
+        // Autoplay
+        autoplay: {
+          delay: 3000, // 3 secondi tra le slide
+          disableOnInteraction: false, // L'autoplay non si ferma dopo l'interazione dell'utente
+        },
+
+        // Paginazione (i puntini)
+        pagination: {
+          el: '.swiper-pagination',
+          clickable: true, // Rende i puntini cliccabili
+        },
+
+        // Frecce di navigazione
+        navigation: {
+          nextEl: '.swiper-button-next',
+          prevEl: '.swiper-button-prev',
+        },
+      });
     // --- Gestione Contatore Waitlist ---
     const spotsLeftElement = document.getElementById('spots-left');
     const totalSpots = 500;
