@@ -6,6 +6,11 @@ body {
     color: #f3f4f6;
 }
 
+/* Impedisce il click destro e il download delle immagini */
+img {
+    pointer-events: none;
+  }
+  
 /* Stili personalizzati per Swiper (Carosello) */
 /* Colore delle "bullets" di paginazione */
 .swiper-pagination-bullet {
