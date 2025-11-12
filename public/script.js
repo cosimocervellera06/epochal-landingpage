@@ -1,4 +1,3 @@
-
 /*
 *  ============================================
 *  SCRIPT JAVASCRIPT E LOGICA FIREBASE
