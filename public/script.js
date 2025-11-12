@@ -18,7 +18,8 @@ const firebaseConfig = {
     storageBucket: "epochal-firstdrop.firebasestorage.app",
     messagingSenderId: "784921252221",
     appId: "1:784921252221:web:464c551898ef02396efc14"
-};
+}; 
+  
 
 // --- Inizializzazione di Firebase e Servizi ---
 let app, auth, db, userId;
@@ -29,7 +30,7 @@ try {
     db = getFirestore(app);
 
     initializeAppCheck(app, {
-        provider: new ReCaptchaV3Provider('6Lf8ewgsAAAAAAX6wCrpLgn1OWYqJwi59jwKloL_'),
+        provider: new ReCaptchaV3Provider('6LftdgosAAAAAATl2aN8rHu_iYH4Mifls_1oKS3p'),
         isTokenAutoRefreshEnabled: true
     });
 
